@@ -1,0 +1,8 @@
+{
+  "name": "Remix DOMINÓ RD ONLINE",
+  "description": "Juego multijugador online en tiempo real de dominó tradicional dominicano de 2 y 4 jugadores con salas públicas y privadas, chat en vivo, clasificación, monedas virtuales e historial de partidas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

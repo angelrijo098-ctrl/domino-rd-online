@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-felt-deep: #061f15;
+  --color-felt: #0b3d28;
+  --color-felt-light: #125237;
+  --color-gold: #d4a948;
+  --color-gold-bright: #e6c26e;
+  --color-gold-deep: #a67f28;
+  --color-ivory: #f8f5ec;
+  --color-ivory-warm: #ede6d5;
+  --color-mahogany: #2c1810;
+  --color-rd-blue: #002d62;
+  --color-rd-red: #ce1126;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: var(--font-sans);
+    background-color: #061f15;
+    color: #f8f5ec;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Vibrant Dominican social-hub backdrop */
+.hub-backdrop {
+  background-color: #072238;
+  background-image:
+    radial-gradient(ellipse at 50% 18%, rgba(28, 125, 206, 0.55) 0%, rgba(10, 62, 102, 0.58) 42%, rgba(5, 28, 22, 0.90) 100%),
+    linear-gradient(180deg, rgba(6, 41, 76, 0.45) 0%, rgba(6, 36, 26, 0.72) 60%, rgba(5, 22, 16, 0.94) 100%),
+    url('/src/assets/images/hero_domino_rd_1797696907434.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Translucent navy-emerald game panels matching the reference hub */
+.hub-panel {
+  background: linear-gradient(180deg, rgba(12, 26, 46, 0.84) 0%, rgba(8, 20, 34, 0.90) 100%);
+  border: 1.5px solid rgba(230, 194, 110, 0.45);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.hub-side-btn {
+  background: linear-gradient(180deg, rgba(17, 36, 62, 0.88) 0%, rgba(9, 22, 38, 0.94) 100%);
+  border: 1.5px solid rgba(230, 194, 110, 0.5);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, filter 150ms ease;
+}
+
+.hub-side-btn:hover {
+  border-color: #f5d77f;
+  filter: brightness(1.12);
+  transform: translateX(3px);
+}
+
+/* Vibrant glossy 2x2 action tiles */
+.hub-cta-green {
+  background: linear-gradient(180deg, #32d63b 0%, #149d20 58%, #0c6e15 100%);
+  border: 2px solid #9cf79f;
+  box-shadow:
+    0 6px 0 #084f0f,
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.hub-cta-blue {
+  background: linear-gradient(180deg, #2596ff 0%, #0d62d9 58%, #073e9e 100%);
+  border: 2px solid #9ad0ff;
+  box-shadow:
+    0 6px 0 #052c70,
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.hub-cta-purple {
+  background: linear-gradient(180deg, #c046ff 0%, #8317c9 58%, #580b91 100%);
+  border: 2px solid #e5b2ff;
+  box-shadow:
+    0 6px 0 #3f066b,
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.hub-cta-gold {
+  background: linear-gradient(180deg, #ffd23f 0%, #df9d0f 58%, #a66b00 100%);
+  border: 2px solid #fff0a8;
+  box-shadow:
+    0 6px 0 #784b00,
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+
+.hub-cta-press {
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1), filter 130ms ease;
+}
+
+.hub-cta-press:hover {
+  filter: brightness(1.06);
+  transform: translateY(-2px);
+}
+
+.hub-cta-press:active {
+  transform: translateY(3px);
+}
+
+/* Tactile domino felt surface with subtle vignette */
+.felt-table-surface {
+  background-color: #0b3d28;
+  background-image:
+    radial-gradient(ellipse at 50% 42%, rgba(26, 102, 69, 0.42) 0%, rgba(11, 61, 40, 0.55) 55%, rgba(4, 22, 15, 0.88) 100%),
+    url('/src/assets/images/domino_table_felt_1797696904573.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Traditional ivory domino tile finish */
+.domino-ivory {
+  background: linear-gradient(145deg, #ffffff 0%, #f6f1e3 58%, #e5dcc5 100%);
+  box-shadow:
+    0 3px 0 #c9bd9f,
+    0 5px 12px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.domino-ivory-playable:hover {
+  box-shadow:
+    0 4px 0 #c9bd9f,
+    0 0 0 2px #d4a948,
+    0 10px 22px rgba(0, 0, 0, 0.5);
+}
+
+.domino-ivory-selected {
+  box-shadow:
+    0 5px 0 #a67f28,
+    0 0 0 2.5px #e6c26e,
+    0 12px 26px rgba(212, 169, 72, 0.35);
+}
+
+.domino-back {
+  background: linear-gradient(145deg, #1b593d 0%, #0f3a26 60%, #082317 100%);
+  box-shadow:
+    0 2px 0 #04150e,
+    0 3px 8px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(212, 169, 72, 0.25);
+}
+
+@keyframes tilePlace {
+  from {
+    opacity: 0;
+    transform: scale(0.86) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-tile-place {
+  animation: tilePlace 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes subtleRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-subtle-rise {
+  animation: subtleRise 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tile-place,
+  .animate-subtle-rise,
+  .hub-cta-press,
+  .hub-side-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}

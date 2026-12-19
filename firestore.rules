@@ -1,0 +1,321 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidAvatar(avatarId) {
+      return avatarId in ['tigre', 'reina', 'campeon', 'estrella'];
+    }
+
+    function prevDiamonds(data) {
+      return data.keys().hasAll(['diamonds']) ? data.diamonds : 10;
+    }
+
+    function prevXp(data) {
+      return data.keys().hasAll(['xp']) ? data.xp : 0;
+    }
+
+    function prevLevel(data) {
+      return data.keys().hasAll(['level']) ? data.level : 1;
+    }
+
+    function isValidUserPublicProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'avatarId',
+        'country',
+        'motto',
+        'coins',
+        'diamonds',
+        'xp',
+        'level',
+        'points',
+        'wins',
+        'losses',
+        'gamesPlayed',
+        'streak',
+        'lastDailyClaimDate',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'avatarId',
+        'country',
+        'motto',
+        'coins',
+        'diamonds',
+        'xp',
+        'level',
+        'points',
+        'wins',
+        'losses',
+        'gamesPlayed',
+        'streak',
+        'lastDailyClaimDate',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == userId
+      && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 32
+      && isValidAvatar(data.avatarId)
+      && data.country is string && data.country.size() >= 2 && data.country.size() <= 4 && data.country.matches('^[A-Z]{2,4}$')
+      && data.motto is string && data.motto.size() <= 80
+      && data.coins is number && data.coins >= 0 && data.coins <= 100000000
+      && data.diamonds is number && data.diamonds >= 0 && data.diamonds <= 1000000
+      && data.xp is number && data.xp >= 0 && data.xp <= 100000000
+      && data.level is number && data.level >= 1 && data.level <= 500
+      && data.points is number && data.points >= 0 && data.points <= 100000000
+      && data.wins is number && data.wins >= 0 && data.wins <= 1000000
+      && data.losses is number && data.losses >= 0 && data.losses <= 1000000
+      && data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 2000000
+      && data.streak is number && data.streak >= 0 && data.streak <= 100000
+      && data.lastDailyClaimDate is string && data.lastDailyClaimDate.size() <= 10
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFriendEntry(data, friendUid) {
+      return data.keys().hasAll(['friendUid', 'displayName', 'avatarId', 'createdAt'])
+        && data.keys().hasOnly(['friendUid', 'displayName', 'avatarId', 'createdAt'])
+        && isValidId(data.friendUid)
+        && data.friendUid == friendUid
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 32
+        && isValidAvatar(data.avatarId)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMatchRecord(data, matchId) {
+      return data.keys().hasAll([
+        'matchId',
+        'ownerId',
+        'roomCode',
+        'mode',
+        'isPrivate',
+        'result',
+        'reason',
+        'finalScore',
+        'opponentScore',
+        'coinsDelta',
+        'pointsDelta',
+        'roundsPlayed',
+        'opponents',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'matchId',
+        'ownerId',
+        'roomCode',
+        'mode',
+        'isPrivate',
+        'result',
+        'reason',
+        'finalScore',
+        'opponentScore',
+        'coinsDelta',
+        'pointsDelta',
+        'roundsPlayed',
+        'opponents',
+        'createdAt'
+      ])
+      && isValidId(data.matchId)
+      && data.matchId == matchId
+      && isValidId(data.ownerId)
+      && data.roomCode is string && data.roomCode.size() >= 4 && data.roomCode.size() <= 12 && data.roomCode.matches('^[A-Z0-9]+$')
+      && data.mode in ['2p', '4p']
+      && data.isPrivate is bool
+      && data.result in ['win', 'loss', 'draw']
+      && data.reason in ['domino', 'tranque', 'target_score', 'forfeit']
+      && data.finalScore is number && data.finalScore >= 0 && data.finalScore <= 2000
+      && data.opponentScore is number && data.opponentScore >= 0 && data.opponentScore <= 2000
+      && data.coinsDelta is number && data.coinsDelta >= -500 && data.coinsDelta <= 1000
+      && data.pointsDelta is number && data.pointsDelta >= -500 && data.pointsDelta <= 1000
+      && data.roundsPlayed is number && data.roundsPlayed >= 1 && data.roundsPlayed <= 50
+      && data.opponents is list && data.opponents.size() <= 4
+      && (data.opponents.size() == 0 || (data.opponents[0] is string && data.opponents[0].size() <= 32))
+      && data.createdAt is timestamp;
+    }
+
+    // Public player profiles (PII-free, readable by signed-in users for leaderboard and player discovery)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && resource.data.gamesPlayed >= 0;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().coins == 1000
+        && incoming().diamonds == 0
+        && incoming().xp == 0
+        && incoming().level == 1
+        && incoming().points == 0
+        && incoming().wins == 0
+        && incoming().losses == 0
+        && incoming().gamesPlayed == 0
+        && incoming().streak == 0
+        && incoming().lastDailyClaimDate == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Customize profile info (also allows initializing diamonds/xp/level on legacy profiles)
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarId', 'country', 'motto', 'diamonds', 'xp', 'level', 'updatedAt'])
+          && incoming().diamonds == prevDiamonds(existing())
+          && incoming().xp == prevXp(existing())
+          && incoming().level == prevLevel(existing())
+          ||
+          // Action: Claim daily virtual coins (+350) bonus (diamonds are real-money only)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'diamonds', 'xp', 'level', 'lastDailyClaimDate', 'updatedAt'])
+            && incoming().lastDailyClaimDate != existing().lastDailyClaimDate
+            && incoming().lastDailyClaimDate.size() == 10
+            && incoming().coins == existing().coins + 350
+            && incoming().diamonds == prevDiamonds(existing())
+            && incoming().xp == prevXp(existing())
+            && incoming().level == prevLevel(existing())
+          )
+          ||
+          // Action: Exchange 5 diamonds for 500 coins
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'diamonds', 'xp', 'level', 'updatedAt'])
+            && prevDiamonds(existing()) >= 5
+            && incoming().diamonds == prevDiamonds(existing()) - 5
+            && incoming().coins == existing().coins + 500
+            && incoming().xp == prevXp(existing())
+            && incoming().level == prevLevel(existing())
+          )
+          ||
+          // Action: Prize wheel spin reward (coins only, optional 3-diamond cost for extra spin)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'diamonds', 'xp', 'level', 'updatedAt'])
+            && incoming().coins >= existing().coins && incoming().coins <= existing().coins + 500
+            && incoming().diamonds >= prevDiamonds(existing()) - 3 && incoming().diamonds <= prevDiamonds(existing())
+            && incoming().xp == prevXp(existing())
+            && incoming().level == prevLevel(existing())
+          )
+          ||
+          // Action: Record match result stats, XP, level, and coins (diamonds cannot be minted by client)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'diamonds', 'xp', 'level', 'points', 'wins', 'losses', 'gamesPlayed', 'streak', 'updatedAt'])
+            && incoming().gamesPlayed == existing().gamesPlayed + 1
+            && incoming().wins >= existing().wins && incoming().wins <= existing().wins + 1
+            && incoming().losses >= existing().losses && incoming().losses <= existing().losses + 1
+            && incoming().coins >= existing().coins - 500 && incoming().coins <= existing().coins + 1000
+            && incoming().diamonds == prevDiamonds(existing())
+            && incoming().xp >= prevXp(existing()) && incoming().xp <= prevXp(existing()) + 200
+            && incoming().level >= prevLevel(existing()) && incoming().level <= prevLevel(existing()) + 2
+            && incoming().points >= existing().points && incoming().points <= existing().points + 1000
+            && incoming().streak <= existing().streak + 1
+          )
+        );
+
+      allow delete: if false;
+
+      // Saved friends subcollection (owner-only)
+      match /friends/{friendUid} {
+        allow get: if isValidId(userId) && isValidId(friendUid) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(friendUid)
+          && isOwner(userId)
+          && friendUid != userId
+          && isValidFriendEntry(incoming(), friendUid)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(friendUid));
+
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(friendUid) && isOwner(userId);
+      }
+    }
+
+    // Isolated PII collection (owner-only)
+    match /userPrivate/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivateInfo(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivateInfo(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Immutable match history (owner-scoped reads and lists)
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) && isSignedIn() && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(matchId)
+        && isValidMatchRecord(incoming(), matchId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
